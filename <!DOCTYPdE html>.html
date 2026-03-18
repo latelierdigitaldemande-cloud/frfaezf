@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>FoodDrop — Taste the City</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── DESIGN TOKENS ───────────────────────────────────────── */
+    :root {
+      /* Brand */
+      --brand-primary:      #F9C8D0;
+      --brand-primary-light:#FDE8EC;
+      --brand-primary-dark: #E89BAA;
+      --brand-accent:       #C8A8F0;
+      --brand-accent-light: #E8D8FF;
+
+      /* Neutrals */
+      --bg:        #F5F5F7;
+      --surface:   #FFFFFF;
+      --border:    #EBEBEB;
+      --divider:   #F0F0F0;
+
+      /* Text */
+      --text-primary:   #1A1A1A;
+      --text-secondary: #6B6B6B;
+      --text-tertiary:  #AAAAAA;
+      --text-on-dark:   #FFFFFF;
+
+      /* Semantic */
+      --rating:  #FFB800;
+      --badge:   #1A1A1A;
+
+      /* Gradients */
+      --grad-hero:   linear-gradient(135deg, #FDE8EC 0%, #F9C8D0 60%, #F0A0B0 100%);
+      --grad-deal:   linear-gradient(160deg, #E8D0FF 0%, #D4AAFF 100%);
+      --grad-deal2:  linear-gradient(160deg, #FFE0B2 0%, #FFCC80 100%);
+      --grad-deal3:  linear-gradient(160deg, #C8F6C8 0%, #A0E0A0 100%);
+
+      /* Border radii */
+      --r-sm:   8px;
+      --r-md:   12px;
+      --r-lg:   16px;
+      --r-xl:   20px;
+      --r-xxl:  24px;
+      --r-pill: 999px;
+
+      /* Shadows */
+      --shadow-sm:   0 1px 4px rgba(0,0,0,.06);
+      --shadow-md:   0 4px 12px rgba(0,0,0,.08);
+      --shadow-card: 0 2px 10px rgba(0,0,0,.07);
+      --shadow-lg:   0 8px 24px rgba(0,0,0,.10);
+
+      /* Spacing */
+      --screen-pad: 16px;
+
+      /* Font */
+      --font: 'Nunito', system-ui, sans-serif;
+    }
+
+    /* ─── RESET ───────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* ─── PHONE SHELL ─────────────────────────────────────────── */
+    .phone {
+      width: 390px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-bottom: 32px;
+    }
+    @media (max-width: 420px) { .phone { width: 100%; } }
+
+    /* ─── TOP BAR ─────────────────────────────────────────────── */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px var(--screen-pad);
+      background: var(--bg);
+    }
+    .icon-btn {
+      width: 40px; height: 40px;
+      background: var(--surface);
+      border: none;
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: transform 100ms ease, box-shadow 100ms ease;
+      flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(.95); box-shadow: none; }
+    .icon-btn svg { width: 20px; height: 20px; stroke: var(--text-primary); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    .location-pill {
+      display: flex; align-items: center; gap: 6px;
+      cursor: pointer;
+    }
+    .location-pill svg { width: 18px; height: 18px; fill: var(--text-primary); }
+    .location-pill span { font-size: 17px; font-weight: 700; color: var(--text-primary); }
+    .location-pill .chevron { width: 14px; height: 14px; fill: none; stroke: var(--text-secondary); stroke-width: 2; stroke-linecap: round; }
+
+    /* ─── SEARCH BAR ──────────────────────────────────────────── */
+    .search-wrap { padding: 0 var(--screen-pad); margin-top: 4px; }
+    .search-bar {
+      height: 52px;
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-sm);
+      display: flex; align-items: center;
+      padding: 0 12px 0 16px;
+      gap: 10px;
+    }
+    .search-bar svg.search-ico { width: 20px; height: 20px; stroke: var(--text-tertiary); fill: none; stroke-width: 1.8; stroke-linecap: round; flex-shrink: 0; }
+    .search-bar input {
+      flex: 1;
+      border: none; outline: none; background: transparent;
+      font-family: var(--font); font-size: 15px; color: var(--text-primary);
+    }
+    .search-bar input::placeholder { color: var(--text-tertiary); }
+    .search-action {
+      width: 32px; height: 32px;
+      background: var(--bg);
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .search-action svg { width: 16px; height: 16px; stroke: var(--text-secondary); fill: none; stroke-width: 1.8; stroke-linecap: round; }
+
+    /* ─── HERO BANNER ─────────────────────────────────────────── */
+    .banner-section { padding: 16px var(--screen-pad) 0; }
+    .banner-track { display: flex; overflow: hidden; border-radius: var(--r-xxl); }
+    .banner {
+      min-width: 100%;
+      background: var(--grad-hero);
+      border-radius: var(--r-xxl);
+      height: 168px;
+      padding: 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: transform 400ms cubic-bezier(.4,0,.2,1);
+    }
+    .banner-text { flex: 1; z-index: 1; }
+    .banner-eyebrow { font-size: 12px; color: var(--text-secondary); font-weight: 500; margin-bottom: 4px; }
+    .banner-headline { font-size: 26px; font-weight: 900; line-height: 1.2; color: var(--text-primary); max-width: 58%; margin-bottom: 4px; }
+    .banner-sub { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+    .banner-illo {
+      position: absolute; right: -8px; bottom: -4px;
+      width: 130px; height: 155px;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    /* Playful SVG burger illustration */
+    .banner-illo svg { width: 120px; height: 140px; }
+
+    /* Second banner */
+    .banner.banner-2 { background: linear-gradient(135deg, #D8F0FF 0%, #A8DAFF 100%); }
+    .banner.banner-3 { background: linear-gradient(135deg, #FFEFD8 0%, #FFD9A8 100%); }
+
+    /* Dot indicators */
+    .dots { display: flex; justify-content: center; align-items: center; gap: 5px; margin-top: 12px; }
+    .dot {
+      height: 6px; border-radius: var(--r-pill);
+      background: var(--brand-primary);
+      transition: width 250ms ease, background 250ms ease;
+      cursor: pointer;
+    }
+    .dot.active { width: 20px; background: var(--brand-primary-dark); }
+    .dot:not(.active) { width: 6px; opacity: .5; }
+
+    /* ─── CATEGORIES ──────────────────────────────────────────── */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 var(--screen-pad);
+      margin-top: 24px; margin-bottom: 14px;
+    }
+    .section-title { font-size: 22px; font-weight: 800; color: var(--text-primary); }
+    .see-all { font-size: 13px; color: var(--text-secondary); cursor: pointer; font-weight: 500; }
+
+    .categories-scroll {
+      display: flex; gap: 12px;
+      padding: 4px var(--screen-pad) 4px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .categories-scroll::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      cursor: pointer; flex-shrink: 0;
+      width: 72px;
+      transition: transform 150ms ease;
+    }
+    .cat-chip:active { transform: scale(.93); }
+    .cat-img-wrap {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      font-size: 28px;
+      transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+    }
+    .cat-chip.selected .cat-img-wrap {
+      background: var(--brand-primary);
+      border-color: transparent;
+      box-shadow: var(--shadow-md);
+    }
+    .cat-label {
+      font-size: 12px; font-weight: 600; color: var(--text-primary);
+      transition: color 200ms ease;
+      white-space: nowrap;
+    }
+    .cat-chip.selected {
+      background: var(--text-primary);
+      border-radius: var(--r-lg);
+      padding: 8px 4px;
+      box-shadow: var(--shadow-md);
+    }
+    .cat-chip.selected .cat-label { color: var(--text-on-dark); }
+
+    /* ─── DEALS GRID ──────────────────────────────────────────── */
+    .deals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 0 var(--screen-pad);
+      margin-top: 4px;
+    }
+
+    .deal-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 200ms ease, box-shadow 200ms ease;
+      animation: fadeUp .4s ease both;
+    }
+    .deal-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .deal-card:active { transform: scale(.97); box-shadow: var(--shadow-sm); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .deal-card:nth-child(1) { animation-delay: .05s; }
+    .deal-card:nth-child(2) { animation-delay: .10s; }
+    .deal-card:nth-child(3) { animation-delay: .15s; }
+    .deal-card:nth-child(4) { animation-delay: .20s; }
+    .deal-card:nth-child(5) { animation-delay: .25s; }
+    .deal-card:nth-child(6) { animation-delay: .30s; }
+
+    .deal-img {
+      height: 148px;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 52px;
+      overflow: hidden;
+    }
+    .deal-img-bg {
+      position: absolute; inset: 0;
+      background: var(--grad-deal);
+    }
+    .deal-img-emoji { position: relative; z-index: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,.15)); }
+
+    .price-badge {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: var(--badge);
+      color: var(--text-on-dark);
+      border-radius: var(--r-pill);
+      padding: 5px 14px;
+      font-size: 14px; font-weight: 800;
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .deal-body { padding: 11px 11px 13px; }
+    .deal-title { font-size: 15px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px; line-height: 1.3; }
+    .deal-meta {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--text-secondary); font-weight: 600;
+    }
+    .deal-meta svg { width: 14px; height: 14px; stroke: var(--text-secondary); fill: none; stroke-width: 1.8; stroke-linecap: round; flex-shrink: 0; }
+    .deal-meta .star { stroke: var(--rating); fill: var(--rating); }
+    .deal-meta .dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--border); }
+
+    /* ─── FADE-IN ANIMATION FOR SECTIONS ─────────────────────── */
+    .fade-in {
+      animation: fadeIn .5s ease both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in:nth-child(1) { animation-delay: .0s; }
+    .fade-in:nth-child(2) { animation-delay: .08s; }
+    .fade-in:nth-child(3) { animation-delay: .16s; }
+  </style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ── TOP BAR ── -->
+  <header class="top-bar fade-in">
+    <!-- Cart -->
+    <button class="icon-btn" aria-label="Cart">
+      <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    </button>
+    <!-- Location -->
+    <div class="location-pill">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      <span>New York</span>
+      <svg class="chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <!-- Filter -->
+    <button class="icon-btn" aria-label="Filter">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="12" y1="18" x2="12" y2="18" stroke-width="2.5"/></svg>
+    </button>
+  </header>
+
+  <!-- ── SEARCH BAR ── -->
+  <div class="search-wrap fade-in">
+    <div class="search-bar">
+      <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Food, restaurants…" />
+      <div class="search-action">
+        <svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HERO BANNER CAROUSEL ── -->
+  <div class="banner-section fade-in">
+    <div class="banner-track" id="bannerTrack">
+
+      <!-- Banner 1 -->
+      <div class="banner">
+        <div class="banner-text">
+          <div class="banner-eyebrow">Flavors in Midtown</div>
+          <div class="banner-headline">Spice Up Your Day!</div>
+          <div class="banner-sub">Craving Bold Mexican Flavors?</div>
+        </div>
+        <div class="banner-illo">
+          <!-- Inline cartoon burger SVG -->
+          <svg viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Stars/sparkles -->
+            <circle cx="100" cy="18" r="4" fill="#E89BAA" opacity=".7"/>
+            <circle cx="108" cy="35" r="2.5" fill="#FFB800" opacity=".8"/>
+            <circle cx="90" cy="10" r="2" fill="#C8A8F0" opacity=".9"/>
+            <path d="M14 30 L16 26 L18 30 L22 30 L19 33 L20 37 L16 35 L12 37 L13 33 L10 30 Z" fill="#FFB800" opacity=".6"/>
+            <!-- Bun top -->
+            <ellipse cx="62" cy="52" rx="34" ry="22" fill="#D4A574"/>
+            <ellipse cx="62" cy="44" rx="30" ry="18" fill="#E8B888"/>
+            <!-- Sesame seeds -->
+            <ellipse cx="52" cy="40" rx="4" ry="2.5" fill="#C8956A" transform="rotate(-20 52 40)"/>
+            <ellipse cx="66" cy="36" rx="4" ry="2.5" fill="#C8956A" transform="rotate(10 66 36)"/>
+            <ellipse cx="76" cy="44" rx="3.5" ry="2" fill="#C8956A" transform="rotate(-10 76 44)"/>
+            <!-- Cheese -->
+            <rect x="30" y="65" width="64" height="10" rx="2" fill="#FFD54F"/>
+            <path d="M30 68 L24 74 L30 75 Z" fill="#FFD54F"/>
+            <path d="M94 68 L100 74 L94 75 Z" fill="#FFD54F"/>
+            <!-- Lettuce -->
+            <path d="M28 72 Q40 66 52 72 Q64 78 76 72 Q88 66 96 72" stroke="#66BB6A" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <!-- Tomato -->
+            <ellipse cx="62" cy="82" rx="30" ry="6" fill="#EF5350"/>
+            <!-- Patty -->
+            <rect x="28" y="88" width="68" height="14" rx="7" fill="#6D4C41"/>
+            <ellipse cx="62" cy="88" rx="34" ry="5" fill="#795548"/>
+            <!-- Bun bottom -->
+            <ellipse cx="62" cy="107" rx="34" ry="10" fill="#D4A574"/>
+            <ellipse cx="62" cy="112" rx="34" ry="6" fill="#E8B888"/>
+            <!-- Face: eyes -->
+            <circle cx="52" cy="46" r="4" fill="white"/>
+            <circle cx="72" cy="46" r="4" fill="white"/>
+            <circle cx="53" cy="47" r="2.2" fill="#333"/>
+            <circle cx="73" cy="47" r="2.2" fill="#333"/>
+            <circle cx="54" cy="46" r="1" fill="white"/>
+            <circle cx="74" cy="46" r="1" fill="white"/>
+            <!-- Blush -->
+            <ellipse cx="44" cy="52" rx="5" ry="3" fill="#F48FB1" opacity=".6"/>
+            <ellipse cx="80" cy="52" rx="5" ry="3" fill="#F48FB1" opacity=".6"/>
+            <!-- Smile -->
+            <path d="M54 56 Q62 63 70 56" stroke="#333" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <!-- Arms -->
+            <path d="M30 74 Q18 68 15 58 Q14 52 20 52" stroke="#D4A574" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <path d="M96 74 Q108 68 110 60 Q111 52 104 50" stroke="#D4A574" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <!-- Thumbs up hand (right arm end) -->
+            <circle cx="105" cy="48" r="6" fill="#FFCCBC"/>
+            <rect x="102" y="42" width="6" height="8" rx="3" fill="#FFCCBC"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Banner 2 -->
+      <div class="banner banner-2">
+        <div class="banner-text">
+          <div class="banner-eyebrow">Fresh Picks Today</div>
+          <div class="banner-headline">Cool & Refreshing!</div>
+          <div class="banner-sub">Sushi, salads & more</div>
+        </div>
+        <div class="banner-illo" style="font-size:90px;right:8px;bottom:0px;">🍣</div>
+      </div>
+
+      <!-- Banner 3 -->
+      <div class="banner banner-3">
+        <div class="banner-text">
+          <div class="banner-eyebrow">Hot Deals</div>
+          <div class="banner-headline">Pizza Night Done Right</div>
+          <div class="banner-sub">Free delivery over $20</div>
+        </div>
+        <div class="banner-illo" style="font-size:90px;right:8px;bottom:0px;">🍕</div>
+      </div>
+
+    </div>
+
+    <!-- Dots -->
+    <div class="dots" id="dots">
+      <div class="dot active" data-i="0"></div>
+      <div class="dot" data-i="1"></div>
+      <div class="dot" data-i="2"></div>
+    </div>
+  </div>
+
+  <!-- ── CATEGORIES ── -->
+  <div class="section-header">
+    <span class="section-title">Categories</span>
+  </div>
+  <div class="categories-scroll" id="catScroll">
+    <div class="cat-chip selected" data-cat="tacos">
+      <div class="cat-img-wrap">🌮</div>
+      <span class="cat-label">Tacos</span>
+    </div>
+    <div class="cat-chip" data-cat="burgers">
+      <div class="cat-img-wrap">🍔</div>
+      <span class="cat-label">Burgers</span>
+    </div>
+    <div class="cat-chip" data-cat="pizza">
+      <div class="cat-img-wrap">🍕</div>
+      <span class="cat-label">Pizza</span>
+    </div>
+    <div class="cat-chip" data-cat="sushi">
+      <div class="cat-img-wrap">🍣</div>
+      <span class="cat-label">Sushi</span>
+    </div>
+    <div class="cat-chip" data-cat="noodles">
+      <div class="cat-img-wrap">🍜</div>
+      <span class="cat-label">Noodles</span>
+    </div>
+    <div class="cat-chip" data-cat="dessert">
+      <div class="cat-img-wrap">🍰</div>
+      <span class="cat-label">Dessert</span>
+    </div>
+    <div class="cat-chip" data-cat="salads">
+      <div class="cat-img-wrap">🥗</div>
+      <span class="cat-label">Salads</span>
+    </div>
+  </div>
+
+  <!-- ── DEALS ── -->
+  <div class="section-header" style="margin-top:24px;">
+    <span class="section-title">Deals</span>
+    <span class="see-all">See all</span>
+  </div>
+
+  <div class="deals-grid" id="dealsGrid">
+    <!-- Cards rendered by JS -->
+  </div>
+
+</div><!-- /phone -->
+
+<script>
+  /* ─── BANNER CAROUSEL ───────────────────────────────────────── */
+  const track  = document.getElementById('bannerTrack');
+  const banners = track.querySelectorAll('.banner');
+  const dotEls  = document.querySelectorAll('.dot');
+  let current   = 0;
+  let autoTimer;
+
+  function goTo(i) {
+    banners.forEach((b, idx) => {
+      b.style.transform = `translateX(${(idx - i) * 100}%)`;
+    });
+    dotEls.forEach(d => d.classList.remove('active'));
+    dotEls[i].classList.add('active');
+    current = i;
+  }
+
+  // Init positions
+  banners.forEach((b, idx) => {
+    b.style.transition = 'transform 420ms cubic-bezier(.4,0,.2,1)';
+    b.style.transform  = `translateX(${idx * 100}%)`;
+    b.style.position   = 'absolute';
+    b.style.top = '0'; b.style.left = '0'; b.style.width = '100%';
+  });
+  track.style.position = 'relative';
+  track.style.height   = '168px';
+
+  goTo(0);
+
+  dotEls.forEach(d => d.addEventListener('click', () => {
+    clearInterval(autoTimer);
+    goTo(+d.dataset.i);
+    startAuto();
+  }));
+
+  function startAuto() {
+    autoTimer = setInterval(() => {
+      goTo((current + 1) % banners.length);
+    }, 3500);
+  }
+  startAuto();
+
+  /* Touch/swipe */
+  let startX = 0;
+  track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, {passive:true});
+  track.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) {
+      clearInterval(autoTimer);
+      goTo(dx < 0 ? Math.min(current+1, banners.length-1) : Math.max(current-1, 0));
+      startAuto();
+    }
+  });
+
+  /* ─── CATEGORY CHIPS ─────────────────────────────────────────── */
+  const chips   = document.querySelectorAll('.cat-chip');
+  const allDeals = [
+    { emoji:'🌮', title:'Taco Fiesta',    price:'$8.99',  time:'15-20', rating:'4.9', grad:'linear-gradient(160deg,#FFE0CC 0%,#FFBCAA 100%)' },
+    { emoji:'🌯', title:'Burrito Box',    price:'$11.99', time:'20-25', rating:'4.7', grad:'linear-gradient(160deg,#E8D0FF 0%,#D4AAFF 100%)' },
+    { emoji:'🍖', title:'BBQ Platter',    price:'$14.99', time:'25-35', rating:'4.8', grad:'linear-gradient(160deg,#FFE0B2 0%,#FFCC80 100%)' },
+    { emoji:'🥑', title:'Guac & Chips',   price:'$6.99',  time:'10-15', rating:'4.6', grad:'linear-gradient(160deg,#C8F6C8 0%,#A8E6A8 100%)' },
+    { emoji:'🍔', title:'Burgers Story',  price:'$12.99', time:'25-30', rating:'4.7', grad:'linear-gradient(160deg,#E8D0FF 0%,#D4AAFF 100%)' },
+    { emoji:'🍟', title:'Crispy Fries',   price:'$4.99',  time:'10-15', rating:'4.5', grad:'linear-gradient(160deg,#FFF3C8 0%,#FFE08A 100%)' },
+    { emoji:'🍕', title:'Pizza Palace',   price:'$13.99', time:'30-40', rating:'4.8', grad:'linear-gradient(160deg,#FFD0D0 0%,#FFAAAA 100%)' },
+    { emoji:'🍣', title:'Sushi World',    price:'$18.99', time:'30-35', rating:'4.9', grad:'linear-gradient(160deg,#C8F0FF 0%,#A0DAFF 100%)' },
+  ];
+
+  const catDeals = {
+    tacos:   [0,1,2,3],
+    burgers: [4,5,2,3],
+    pizza:   [6,5,0,3],
+    sushi:   [7,5,3,1],
+    noodles: [2,3,5,7],
+    dessert: [1,3,5,4],
+    salads:  [3,0,5,1],
+  };
+
+  function renderDeals(indices) {
+    const grid = document.getElementById('dealsGrid');
+    grid.innerHTML = '';
+    indices.forEach((i, n) => {
+      const d = allDeals[i];
+      const card = document.createElement('div');
+      card.className = 'deal-card';
+      card.style.animationDelay = (n * 0.07) + 's';
+      card.innerHTML = `
+        <div class="deal-img">
+          <div class="deal-img-bg" style="background:${d.grad}"></div>
+          <span class="deal-img-emoji">${d.emoji}</span>
+          <div class="price-badge">${d.price}</div>
+        </div>
+        <div class="deal-body">
+          <div class="deal-title">${d.title}</div>
+          <div class="deal-meta">
+            <svg viewBox="0 0 24 24"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3"/><rect x="9" y="11" width="14" height="10" rx="1"/><circle cx="12" cy="16" r="1"/><circle cx="20" cy="16" r="1"/></svg>
+            ${d.time} min
+            <div class="dot-sep"></div>
+            <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            ${d.rating}
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  renderDeals(catDeals['tacos']);
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+      renderDeals(catDeals[chip.dataset.cat] || [0,1,2,3]);
+    });
+  });
+</script>
+</body>
+</html>
